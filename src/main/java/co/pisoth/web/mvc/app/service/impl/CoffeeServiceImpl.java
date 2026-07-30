@@ -2,11 +2,13 @@ package co.pisoth.web.mvc.app.service.impl;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Random;
 
 import org.springframework.stereotype.Service;
 
 import co.pisoth.web.mvc.app.domain.Coffee;
 import co.pisoth.web.mvc.app.dto.CoffeeResponse;
+import co.pisoth.web.mvc.app.dto.CreateCoffeeRequest;
 import co.pisoth.web.mvc.app.repository.CoffeeRepository;
 import co.pisoth.web.mvc.app.service.CoffeeService;
 
@@ -16,16 +18,36 @@ public class CoffeeServiceImpl implements CoffeeService {
 
     private final CoffeeRepository coffeeRepository;
 
+    private final List<Coffee> coffeeBean;
 
-    public CoffeeServiceImpl(CoffeeRepository coffeeRepository){
+
+    public CoffeeServiceImpl(CoffeeRepository coffeeRepository, List<Coffee> coffeeBean){
         this.coffeeRepository = coffeeRepository;
+        this.coffeeBean = coffeeBean;
     }
+
+
+    @Override
+    public CoffeeResponse createCoffee(CreateCoffeeRequest createCoffeeRequest) {
+        Coffee coffee = new Coffee();
+        
+        coffee.setId(new Random().nextInt(4));
+        coffee.setName(createCoffeeRequest.name());
+        coffee.setDescription(createCoffeeRequest.description());
+        coffee.setPrice(createCoffeeRequest.price());
+
+        coffeeBean.add(coffee);
+
+
+        return new CoffeeResponse(coffee.getName(), coffee.getDescription(), coffee.getPrice());
+    }
+
 
     @Override
     public List<CoffeeResponse> searchCoffee(String name, BigDecimal price){
 
         // Useful
-        return coffeeRepository.coffeeBean()
+        return coffeeBean
         .stream()
         .filter(coffee -> coffee.getName().toLowerCase().contains(name.toLowerCase()) || coffee.getPrice().equals(price))
         .map(coffee -> new CoffeeResponse(coffee.getName(), coffee.getDescription(), coffee.getPrice()))
@@ -52,9 +74,9 @@ public class CoffeeServiceImpl implements CoffeeService {
 
     @Override
     public CoffeeResponse getCoffeeById(Integer id){
-        List<Coffee> coffees = coffeeRepository.coffeeBean();
+        //List<Coffee> coffees = coffeeRepository.coffeeBean();
 
-        return coffees
+        return coffeeBean
         .stream()
         .filter(coffee -> coffee.getId().equals(id))
         .map(coffee -> new CoffeeResponse(coffee.getName(),
@@ -67,9 +89,9 @@ public class CoffeeServiceImpl implements CoffeeService {
 
     @Override
     public List<CoffeeResponse> getCoffees(){
-        List<Coffee> coffees = coffeeRepository.coffeeBean();
+        //List<Coffee> coffees = coffeeRepository.coffeeBean();
 
-        return coffees
+        return coffeeBean
         .stream()
         .map(coffee -> new CoffeeResponse(
             coffee.getName(),
