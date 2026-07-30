@@ -4,8 +4,15 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import co.pisoth.web.mvc.app.dto.CoffeeResponse;
+import co.pisoth.web.mvc.app.dto.CreateCoffeeRequest;
 
 public interface CoffeeService {
+
+    // 1. Expected result ( return type: viod, object, collection...)
+    // 2. Logic: add single coffee
+    // 3. parameter are used for client submission
+
+    CoffeeResponse createCoffee(CreateCoffeeRequest createCoffeeRequest);
 
     List<CoffeeResponse> searchCoffee(String name, BigDecimal price);
 
