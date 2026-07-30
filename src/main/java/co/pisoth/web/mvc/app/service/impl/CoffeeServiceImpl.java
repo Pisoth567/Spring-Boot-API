@@ -24,22 +24,29 @@ public class CoffeeServiceImpl implements CoffeeService {
     @Override
     public List<CoffeeResponse> searchCoffee(String name, BigDecimal price){
 
-    List<Coffee> coffees = coffeeRepository.coffeeBean();
+        // Useful
+        return coffeeRepository.coffeeBean()
+        .stream()
+        .filter(coffee -> coffee.getName().toLowerCase().contains(name.toLowerCase()) || coffee.getPrice().equals(price))
+        .map(coffee -> new CoffeeResponse(coffee.getName(), coffee.getDescription(), coffee.getPrice()))
+        .toList();
 
-    return coffees.stream()
-            .filter(coffee ->
-                (name != null && !name.isBlank()
-                    && coffee.getName().toLowerCase().contains(name.toLowerCase()))
-                ||
-                (price != null
-                    && coffee.getPrice().compareTo(price) == 0)
-            )
-            .map(coffee -> new CoffeeResponse(
-                    coffee.getName(),
-                    coffee.getDescription(),
-                    coffee.getPrice()
-            ))
-            .toList();
+    // List<Coffee> coffees = coffeeRepository.coffeeBean();
+
+    // return coffees.stream()
+    //         .filter(coffee ->
+    //             (name != null && !name.isBlank()
+    //                 && coffee.getName().toLowerCase().contains(name.toLowerCase()))
+    //             ||
+    //             (price != null
+    //                 && coffee.getPrice().compareTo(price) == 0)
+    //         )
+    //         .map(coffee -> new CoffeeResponse(
+    //                 coffee.getName(),
+    //                 coffee.getDescription(),
+    //                 coffee.getPrice()
+    //         ))
+    //         .toList();
     }
 
 
