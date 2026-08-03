@@ -16,13 +16,13 @@ import co.pisoth.web.mvc.app.service.CoffeeService;
 public class CoffeeServiceImpl implements CoffeeService {
     
 
-    private final CoffeeRepository coffeeRepository;
+    //private final CoffeeRepository coffeeRepository;
 
     private final List<Coffee> coffeeBean;
 
 
     public CoffeeServiceImpl(CoffeeRepository coffeeRepository, List<Coffee> coffeeBean){
-        this.coffeeRepository = coffeeRepository;
+        //this.coffeeRepository = coffeeRepository;
         this.coffeeBean = coffeeBean;
     }
 
