@@ -11,11 +11,11 @@ import co.pisoth.web.mvc.app.domain.Coffee;
 
 @Repository
 public class CoffeeRepository {
-    
-    @Bean
-    public List<Coffee> coffeeBean(){
 
-        List<Coffee> coffees = new ArrayList<>();
+    private final List<Coffee> coffees;
+
+    public CoffeeRepository(){
+        this.coffees = new ArrayList<>();
 
         Coffee coffee = new Coffee(1, "Ice Latte", "Coffee from American", new BigDecimal("6000"));
         Coffee coffee2 = new Coffee(2, "Americano", "Coffee from Mexico", new BigDecimal("5000"));
@@ -24,7 +24,9 @@ public class CoffeeRepository {
         coffees.add(coffee);
         coffees.add(coffee2);
         coffees.add(coffee3);
+    }
 
+    public List<Coffee> getCoffees(){
         return coffees;
     }
 }

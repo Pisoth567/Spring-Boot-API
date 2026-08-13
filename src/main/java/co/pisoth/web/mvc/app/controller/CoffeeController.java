@@ -3,6 +3,7 @@ package co.pisoth.web.mvc.app.controller;
 import java.math.BigDecimal;
 import java.util.List;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,7 +29,7 @@ public class CoffeeController {
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/api/v1/coffees")
-    public CoffeeResponse createCoffee(@RequestBody CreateCoffeeRequest createCoffeeRequest){
+    public CoffeeResponse createCoffee(@Valid @RequestBody CreateCoffeeRequest createCoffeeRequest){
         return coffeeService.createCoffee(createCoffeeRequest);
     }
 

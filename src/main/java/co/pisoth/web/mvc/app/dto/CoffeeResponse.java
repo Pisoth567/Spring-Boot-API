@@ -3,7 +3,8 @@ package co.pisoth.web.mvc.app.dto;
 import java.math.BigDecimal;
 
 public record CoffeeResponse(
-    String name,
-    String description,
-    BigDecimal price
+        Integer id,
+        String name,
+        String description,
+        BigDecimal price
 ) {}

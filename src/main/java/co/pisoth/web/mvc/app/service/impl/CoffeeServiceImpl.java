@@ -14,32 +14,33 @@ import co.pisoth.web.mvc.app.service.CoffeeService;
 
 @Service
 public class CoffeeServiceImpl implements CoffeeService {
-    
 
-    //private final CoffeeRepository coffeeRepository;
+    private final CoffeeRepository coffeeRepository;
 
-    private final List<Coffee> coffeeBean;
-
-
-    public CoffeeServiceImpl(CoffeeRepository coffeeRepository, List<Coffee> coffeeBean){
-        //this.coffeeRepository = coffeeRepository;
-        this.coffeeBean = coffeeBean;
+    public CoffeeServiceImpl(CoffeeRepository coffeeRepository){
+         this.coffeeRepository = coffeeRepository;
     }
 
-
     @Override
-    public CoffeeResponse createCoffee(CreateCoffeeRequest createCoffeeRequest) {
+    public CoffeeResponse createCoffee( CreateCoffeeRequest createCoffeeRequest) {
         Coffee coffee = new Coffee();
         
-        coffee.setId(new Random().nextInt(4));
+        coffee.setId(new Random().nextInt(999));
         coffee.setName(createCoffeeRequest.name());
         coffee.setDescription(createCoffeeRequest.description());
         coffee.setPrice(createCoffeeRequest.price());
 
-        coffeeBean.add(coffee);
+        boolean isExisting = coffeeRepository.getCoffees()
+                        .stream()
+                        .anyMatch(c -> c.getId().equals(coffee.getId()));
 
+        if (isExisting){
+            throw new RuntimeException("Coffee ID already exist");
+        }
 
-        return new CoffeeResponse(coffee.getName(), coffee.getDescription(), coffee.getPrice());
+        coffeeRepository.getCoffees().add(coffee);
+
+        return new CoffeeResponse(coffee.getId(), coffee.getName(), coffee.getDescription(), coffee.getPrice());
     }
 
 
@@ -47,13 +48,13 @@ public class CoffeeServiceImpl implements CoffeeService {
     public List<CoffeeResponse> searchCoffee(String name, BigDecimal price){
 
         // Useful
-        return coffeeBean
+        return coffeeRepository.getCoffees()
         .stream()
         .filter(coffee -> coffee.getName().toLowerCase().contains(name.toLowerCase()) || coffee.getPrice().equals(price))
-        .map(coffee -> new CoffeeResponse(coffee.getName(), coffee.getDescription(), coffee.getPrice()))
+        .map(coffee -> new CoffeeResponse(coffee.getId(), coffee.getName(), coffee.getDescription(), coffee.getPrice()))
         .toList();
 
-    // List<Coffee> coffees = coffeeRepository.coffeeBean();
+    // List<Coffee> coffees = coffeeRepository.coffeeRepository.getCoffees()();
 
     // return coffees.stream()
     //         .filter(coffee ->
@@ -74,14 +75,16 @@ public class CoffeeServiceImpl implements CoffeeService {
 
     @Override
     public CoffeeResponse getCoffeeById(Integer id){
-        //List<Coffee> coffees = coffeeRepository.coffeeBean();
+        //List<Coffee> coffees = coffeeRepository.coffeeRepository.getCoffees()();
 
-        return coffeeBean
+        return coffeeRepository.getCoffees()
         .stream()
         .filter(coffee -> coffee.getId().equals(id))
-        .map(coffee -> new CoffeeResponse(coffee.getName(),
-            coffee.getDescription(),
-            coffee.getPrice())
+        .map(coffee -> new CoffeeResponse(
+                coffee.getId(),
+                coffee.getName(),
+                coffee.getDescription(),
+                coffee.getPrice())
         )
         .findFirst()
         .orElse(null);
@@ -89,14 +92,15 @@ public class CoffeeServiceImpl implements CoffeeService {
 
     @Override
     public List<CoffeeResponse> getCoffees(){
-        //List<Coffee> coffees = coffeeRepository.coffeeBean();
+        //List<Coffee> coffees = coffeeRepository.coffeeRepository.getCoffees()();
 
-        return coffeeBean
+        return coffeeRepository.getCoffees()
         .stream()
         .map(coffee -> new CoffeeResponse(
-            coffee.getName(),
-            coffee.getDescription(),
-            coffee.getPrice()
+                coffee.getId(),
+                coffee.getName(),
+                coffee.getDescription(),
+                coffee.getPrice()
         ))
         .toList();
     };

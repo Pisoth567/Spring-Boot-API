@@ -2,10 +2,9 @@ package co.pisoth.web.mvc.app.controller;
 
 import java.util.List;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import co.pisoth.web.mvc.app.dto.CreateStudentRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 import co.pisoth.web.mvc.app.dto.StudentResponse;
 import co.pisoth.web.mvc.app.service.StudentService;
@@ -28,10 +27,22 @@ public class StudentController {
         return studentService.getStudents();
     }
 
-    @GetMapping("{id}")
+    @GetMapping("/{id}")
     public StudentResponse getStudentById(@PathVariable("id") Integer id) {
-
         return studentService.getStudentById(id);
     }
-    
+
+    @GetMapping("/search")
+    public List<StudentResponse> searchStudent(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer id){
+        return studentService.searchStudent(name, id);
+    }
+
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
+    public StudentResponse createStudent(@RequestBody CreateStudentRequest createStudentRequest){
+        return studentService.createStudent(createStudentRequest);
+    }
+
 }
