@@ -5,13 +5,16 @@ import java.util.List;
 
 import co.pisoth.web.mvc.app.dto.CoffeeResponse;
 import co.pisoth.web.mvc.app.dto.CreateCoffeeRequest;
+import co.pisoth.web.mvc.app.dto.UpdateCoffeeRequest;
 
 public interface CoffeeService {
 
-    // 1. Expected result ( return type: viod, object, collection...)
+    CoffeeResponse updateCoffeeById(Integer id, UpdateCoffeeRequest updateCoffeeRequest);
+
+
+    // 1. Expected result ( return type: void, object, collection...)
     // 2. Logic: add single coffee
     // 3. parameter are used for client submission
-
     CoffeeResponse createCoffee(CreateCoffeeRequest createCoffeeRequest);
 
     List<CoffeeResponse> searchCoffee(String name, BigDecimal price);

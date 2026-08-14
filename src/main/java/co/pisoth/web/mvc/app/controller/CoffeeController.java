@@ -3,15 +3,10 @@ package co.pisoth.web.mvc.app.controller;
 import java.math.BigDecimal;
 import java.util.List;
 
+import co.pisoth.web.mvc.app.dto.UpdateCoffeeRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import co.pisoth.web.mvc.app.dto.CoffeeResponse;
 import co.pisoth.web.mvc.app.dto.CreateCoffeeRequest;
@@ -26,6 +21,12 @@ public class CoffeeController {
         this.coffeeService = coffeeService;
     }
 
+    @PutMapping("/api/v1/coffee/{id}")
+    public CoffeeResponse updateCoffeeById(
+            @Valid @PathVariable Integer id,
+            @RequestBody UpdateCoffeeRequest updateCoffeeRequest){
+        return coffeeService.updateCoffeeById(id, updateCoffeeRequest);
+    }
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/api/v1/coffees")

@@ -1,24 +1,63 @@
 package co.pisoth.web.mvc.app.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
 public class AppException {
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<?> handleServiceException(
+            ResponseStatusException e
+    ){
+        ErrorResponse<?> errorResponse = ErrorResponse.builder()
+                .status(false)
+                .code(e.getStatusCode().value())
+                .message("Service Exception Errored!")
+                .errors(e.getReason())
+                .build();
+
+        return ResponseEntity.status(
+                e.getStatusCode())
+                .body(errorResponse
+                );
+    }
+
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<?> handleValidationException(){
+    public ErrorResponse<?> handleValidationException(MethodArgumentNotValidException e){
         log.error("Validation exception Error!");
-        Map<String, Object> response = new HashMap<>();
 
-        response.put("message", "validation failed!");
+        List<FieldErrorResponse> fields =  new ArrayList<>();
 
-        return ResponseEntity.badRequest().body(response);
+        e.getFieldErrors()
+                .forEach(fieldError -> {
+                   FieldErrorResponse field = FieldErrorResponse
+                           .builder()
+                           .field(fieldError.getField())
+                           .message(fieldError.getDefaultMessage())
+                           .build();
+                   fields.add(field);
+                });
+
+        return ErrorResponse
+                .builder()
+                .status(false)
+                .code(HttpStatus.BAD_REQUEST.value())
+                .message("Validation is errored")
+                .errors(fields)
+                .build();
     }
 }

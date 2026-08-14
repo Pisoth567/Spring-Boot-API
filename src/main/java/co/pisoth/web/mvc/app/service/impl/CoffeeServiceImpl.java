@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Random;
 
+import co.pisoth.web.mvc.app.dto.UpdateCoffeeRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import co.pisoth.web.mvc.app.domain.Coffee;
@@ -11,6 +13,7 @@ import co.pisoth.web.mvc.app.dto.CoffeeResponse;
 import co.pisoth.web.mvc.app.dto.CreateCoffeeRequest;
 import co.pisoth.web.mvc.app.repository.CoffeeRepository;
 import co.pisoth.web.mvc.app.service.CoffeeService;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class CoffeeServiceImpl implements CoffeeService {
@@ -19,6 +22,28 @@ public class CoffeeServiceImpl implements CoffeeService {
 
     public CoffeeServiceImpl(CoffeeRepository coffeeRepository){
          this.coffeeRepository = coffeeRepository;
+    }
+
+    @Override
+    public CoffeeResponse updateCoffeeById(Integer id, UpdateCoffeeRequest updateCoffeeRequest) {
+        return coffeeRepository
+                .getCoffees()
+                .stream()
+                .filter(coffee -> coffee.getId().equals(id))
+                .findFirst()
+                .map(coffee -> {
+                    coffee.setName(updateCoffeeRequest.name());
+                    coffee.setPrice(updateCoffeeRequest.price());
+                    coffee.setDescription(updateCoffeeRequest.description());
+
+                    return coffee;
+                })
+                .map(newCoffee -> new CoffeeResponse(
+                        newCoffee.getId(),
+                        newCoffee.getName(),
+                        newCoffee.getDescription(),
+                        newCoffee.getPrice()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("The Coffee ID %d is not found!", id)));
     }
 
     @Override
